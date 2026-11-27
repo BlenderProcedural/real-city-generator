@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real City Generator</title>
+<meta name="description" content="Pick any place on Earth on a map and generate a detailed 3D city in seconds: real streets, buildings with real heights, trees, terrain, sun and sky.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f3f0e8; --paper-2:#ebe7dc; --ink:#141518; --ink-2:#3a3c41; --mute:#8c887d;
+  --line:rgba(20,21,24,.13); --line-2:rgba(20,21,24,.06);
+  --signal:#ff5a1a; --water:#3d82b8; --green:#6f9a5a;
+  --serif:"Instrument Serif",Georgia,serif; --sans:"Instrument Sans",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --W:832px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#f4f4f4;overflow:hidden}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#stage{position:relative;width:100%}
+#canvas{position:absolute;left:0;top:0;width:var(--W);transform-origin:0 0;background:var(--paper);overflow:hidden;border-radius:12px}
+/* paper grain */
+#canvas::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;opacity:.35;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .42  0 0 0 0 .36  0 0 0 .5 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>")}
+/* survey grid */
+.grid{position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(var(--line-2) 1px,transparent 1px),linear-gradient(90deg,var(--line-2) 1px,transparent 1px);
+  background-size:52px 52px;background-position:-1px -1px}
+.sheet{position:relative;z-index:1;padding:0 40px}
+.mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.mute{color:var(--mute)}
+.signal{color:var(--signal)}
+/* sheet header: grid references */
+.ruler{display:flex;justify-content:space-between;align-items:center;height:44px;border-bottom:1px solid var(--line);margin:0 -40px;padding:0 40px}
+.ruler .refs{display:flex;gap:0}
+.ruler .refs span{width:52px;text-align:center;font-family:var(--mono);font-size:9.5px;color:var(--mute);border-left:1px solid var(--line-2)}
+.secno{display:flex;align-items:baseline;gap:14px;margin:54px 0 8px}
+.secno b{font-family:var(--mono);font-weight:500;font-size:11px;color:var(--signal);letter-spacing:.12em}
+.secno i{flex:1;height:1px;background:var(--line);position:relative;top:-3px}
+.secno .draw{background:var(--signal);transform-origin:0 50%;transform:scaleX(0);transition:transform 1.4s cubic-bezier(.2,.7,.1,1)}
+.in .secno .draw{transform:scaleX(1)}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;color:var(--ink)}
+h1{font-size:84px;line-height:.9}
+h2{font-size:52px;line-height:.98}
+h1 em,h2 em{font-style:italic;color:var(--signal)}
+.lede{font-size:17px;line-height:1.55;color:var(--ink-2);max-width:560px}
+/* reveal */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.7,.1,1)}
+.in .rv{opacity:1;transform:none}
+.in .rv.d1{transition-delay:.08s}.in .rv.d2{transition-delay:.16s}.in .rv.d3{transition-delay:.24s}.in .rv.d4{transition-delay:.32s}
+/* frames with registration marks */
+.frame{position:relative;background:#111;overflow:hidden}
+.frame video,.frame img{display:block;width:100%;height:100%;object-fit:cover}
+.reg{position:absolute;width:18px;height:18px;pointer-events:none;z-index:3}
+.reg::before,.reg::after{content:"";position:absolute;background:var(--ink)}
+.reg::before{left:8px;top:0;width:1px;height:18px}.reg::after{top:8px;left:0;height:1px;width:18px}
+.reg.tl{left:-9px;top:-9px}.reg.tr{right:-9px;top:-9px}.reg.bl{left:-9px;bottom:-9px}.reg.br{right:-9px;bottom:-9px}
+.boxed{position:relative}
+.caption{display:flex;justify-content:space-between;gap:20px;margin-top:12px}
+/* hero */
+.hero-top{display:grid;grid-template-columns:1fr 210px;gap:24px;align-items:end;margin-top:46px}
+.titleblock{border:1px solid var(--ink);font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}
+.titleblock div{display:grid;grid-template-columns:70px 1fr;border-top:1px solid var(--line)}
+.titleblock div:first-child{border-top:0}
+.titleblock span{padding:6px 8px}
+.titleblock span:first-child{border-right:1px solid var(--line);color:var(--mute)}
+.compare{position:relative;height:423px;margin-top:34px;cursor:ew-resize;touch-action:none;user-select:none;background:#ddd}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.compare .top{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.compare .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:1px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.25);z-index:2}
+.compare .knob{position:absolute;top:50%;left:var(--x,50%);width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--paper);border:1px solid var(--ink);z-index:3;display:grid;place-items:center;font-family:var(--mono);font-size:12px}
+.compare .tag{position:absolute;bottom:14px;z-index:2;font-family:var(--mono);font-size:10px;letter-spacing:.14em;padding:5px 8px;background:rgba(20,21,24,.82);color:#fff}
+.compare .tag.l{left:14px}.compare .tag.r{right:14px;background:var(--signal)}
+.compare .coord{position:absolute;top:14px;left:14px;z-index:2;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink);background:rgba(243,240,232,.9);padding:5px 8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:34px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.stat{padding:16px 0 14px;border-left:1px solid var(--line);padding-left:14px}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font-family:var(--serif);font-weight:400;font-size:44px;line-height:1}
+.stat span{display:block;margin-top:6px}
+/* method */
+.step{display:grid;grid-template-columns:232px 1fr;gap:28px;margin-top:40px;align-items:start}
+.step .num{font-family:var(--serif);font-size:96px;line-height:.8;color:transparent;-webkit-text-stroke:1px var(--ink)}
+.step h3{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1;margin:14px 0 10px}
+.step p{font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+.step .frame{height:276px}
+.step ul{list-style:none;margin-top:14px}
+.step li{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--ink-2);padding:6px 0;border-top:1px solid var(--line)}
+.step li::before{content:"→ ";color:var(--signal)}
+/* atlas */
+.plates{display:grid;grid-template-columns:1fr 1fr;gap:28px 24px;margin-top:34px}
+.plate .frame{height:206px}
+.plate .label{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:8px;border-top:1px solid var(--ink)}
+.plate .label h4{font-family:var(--serif);font-weight:400;font-size:24px}
+/* legend */
+.legend{display:grid;grid-template-columns:1fr 1fr;margin-top:34px;border-top:1px solid var(--ink)}
+.lg{display:grid;grid-template-columns:54px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.lg:nth-child(odd){padding-right:22px;border-right:1px solid var(--line)}
+.lg:nth-child(even){padding-left:22px}
+.lg svg{width:54px;height:38px}
+.lg h5{font-family:var(--sans);font-weight:600;font-size:14px;margin-bottom:3px}
+.lg p{font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+.quality{display:grid;grid-template-columns:repeat(3,1fr);margin-top:30px;border:1px solid var(--ink)}
+.quality div{padding:14px 16px;border-left:1px solid var(--line)}
+.quality div:first-child{border-left:0}
+.quality h5{font-family:var(--serif);font-weight:400;font-size:26px}
+.quality p{font-size:12px;line-height:1.45;color:var(--ink-2);margin-top:4px}
+.meter{height:3px;background:var(--line);margin-top:10px;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--signal);transform-origin:0 50%;transform:scaleX(0);transition:transform 1.2s .3s cubic-bezier(.2,.7,.1,1)}
+.in .meter i{transform:scaleX(var(--v))}
+/* detail callout */
+.detail{position:relative;height:420px;margin-top:34px}
+.pin{position:absolute;left:50%;top:22%;width:14px;height:14px;margin:-7px 0 0 -7px;border:1.5px solid #fff;border-radius:50%;z-index:4}
+.pin::after{content:"";position:absolute;left:4px;top:4px;width:3px;height:3px;background:#fff;border-radius:50%}
+.lead{position:absolute;left:50%;top:22%;z-index:4;width:150px;height:60px;border-top:1px solid #fff;transform:translate(7px,-60px) skewX(0)}
+.callout{position:absolute;left:calc(50% + 60px);top:calc(22% - 104px);z-index:4;color:#fff}
+.callout b{display:block;font-family:var(--serif);font-weight:400;font-size:54px;line-height:1}
+.callout span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.leadline{position:absolute;z-index:4;left:50%;top:22%;width:110px;height:1px;background:#fff;transform-origin:0 0;transform:translate(6px,-6px) rotate(-38deg)}
+/* film */
+.film{position:relative;height:423px;margin-top:34px;background:#000}
+.film video{width:100%;height:100%;display:block;object-fit:cover}
+.play{position:absolute;inset:0;display:grid;place-items:center;z-index:2;cursor:pointer;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.45));border:0;width:100%}
+.play span{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:#fff;text-transform:uppercase}
+.play i{width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,255,255,.85);display:grid;place-items:center;backdrop-filter:blur(6px);background:rgba(255,255,255,.08)}
+.play i::after{content:"";border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent #fff;margin-left:4px}
+.playing .play{display:none}
+/* footer */
+.foot{display:grid;grid-template-columns:1fr 250px;gap:28px;margin-top:40px;padding-top:18px;border-top:1px solid var(--ink)}
+.foot p{font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:5px 8px;border:1px solid var(--line);background:rgba(255,255,255,.35)}
+.colophon{position:absolute;left:40px;right:40px;bottom:22px;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="canvas">
+  <div class="grid"></div>
+
+  <!-- ============================== SHEET 01 ============================== -->
+  <section class="sheet" data-sheet>
+    <div class="ruler">
+      <span class="mono">RCG &mdash; Sheet 01 / 05</span>
+      <span class="refs"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span></span>
+      <span class="mono mute">Scale 1 : 2 500 &middot; WGS 84</span>
+    </div>
+    <div class="hero-top">
+      <h1 class="rv">Any place<br>on Earth.<br><em>From the map.</em></h1>
+      <div class="titleblock rv d2">
+        <div><span>Project</span><span>Real City Generator</span></div>
+        <div><span>Input</span><span>Map data (OSM)</span></div>
+        <div><span>Output</span><span>Walkable 3D city</span></div>
+        <div><span>Build</span><span>Seconds</span></div>
+        <div><span>Rev.</span><span>1.0.0</span></div>
+      </div>
+    </div>
+    <p class="lede rv d3" style="margin-top:26px">Draw a box anywhere on a map and click once. You get the real street network, buildings with their real heights and shapes, terrain, water, trees and a ready-lit sky&nbsp;&mdash; a detailed, walkable city you can fly through and render.</p>
+
+    <div class="boxed rv d3">
+      <div class="compare" id="compare">
+        <img src="assets/slider_city.jpg" alt="Generated city of Place de l'Etoile, Paris">
+        <img class="top" src="assets/slider_map.jpg" alt="Map data of Place de l'Etoile, Paris">
+        <div class="bar"></div><div class="knob">&#8596;</div>
+        <span class="coord">48.8738&deg; N &nbsp; 2.2950&deg; E</span>
+        <span class="tag l">MAP DATA</span><span class="tag r">GENERATED CITY</span>
+      </div>
+      <i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i>
+    </div>
+    <div class="caption"><span class="mono">Fig. 1 &mdash; Place de l'&Eacute;toile, Paris. Same camera.</span><span class="mono signal">Drag to compare &#8596;</span></div>
+
+    <div class="stats">
+      <div class="stat rv"><b data-count="1599">0</b><span class="mono">Buildings</span></div>
+      <div class="stat rv d1"><b data-count="17.2" data-dec="1">0</b><span class="mono">km of streets</span></div>
+      <div class="stat rv d2"><b data-count="253" data-suffix="k">0</b><span class="mono">Placed assets</span></div>
+      <div class="stat rv d3"><b data-count="10" data-prefix="~" data-suffix="s">0</b><span class="mono">Build time</span></div>
+    </div>
+    <p class="mono mute" style="margin-top:10px;font-size:9.5px">New York, Midtown &middot; 1 &times; 1 km &middot; Balanced quality &middot; map data already downloaded</p>
+  </section>
+
+  <!-- ============================== SHEET 02 ============================== -->
+  <section class="sheet" data-sheet>
+    <div class="secno"><b>02 &mdash; Method</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">Three steps</span></div>
+    <h2 class="rv">From a search box<br>to a <em>skyline.</em></h2>
+
+    <div class="step">
+      <div class="rv"><div class="num">01</div><h3>Pick an area</h3><p>A map opens in your browser. Search a city, district or landmark, drag the box to size and send it to your scene.</p>
+        <ul><li>Place search</li><li>Up to 4 &times; 4 km</li><li>Presets &amp; coordinates</li></ul></div>
+      <div class="boxed rv d2"><div class="frame"><video data-src="assets/step_pick.mp4" muted loop playsinline preload="none"></video></div><i class="reg tl"></i><i class="reg br"></i></div>
+    </div>
+    <div class="step">
+      <div class="rv"><div class="num">02</div><h3>Generate</h3><p>One click downloads the map data, plans the city in the background and builds it&nbsp;&mdash; streets, buildings, trees and terrain.</p>
+        <ul><li>Viewport stays usable</li><li>Draft &middot; Balanced &middot; Ultra</li><li>Cached for next time</li></ul></div>
+      <div class="boxed rv d2"><div class="frame"><video data-src="assets/step_generate.mp4" muted loop playsinline preload="none"></video></div><i class="reg tl"></i><i class="reg br"></i></div>
+    </div>
+    <div class="step">
+      <div class="rv"><div class="num">03</div><h3>Render</h3><p>Sun, sky, haze and a hero camera in one click. Switch to Cycles for production stills, or add an orbit or flyover camera.</p>
+        <ul><li>EEVEE &amp; Cycles</li><li>Time of day &amp; night</li><li>Walk mode at street level</li></ul></div>
+      <div class="boxed rv d2"><div class="frame"><video data-src="assets/rise_paris.mp4" muted loop playsinline preload="none"></video></div><i class="reg tl"></i><i class="reg br"></i></div>
+    </div>
+  </section>
+
+  <!-- ============================== SHEET 03 ============================== -->
+  <section class="sheet" data-sheet>
+    <div class="secno"><b>03 &mdash; Atlas</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">Plates A&ndash;D</span></div>
+    <h2 class="rv">Every city<br>brings <em>its own style.</em></h2>
+    <p class="lede rv d1" style="margin-top:14px">Facades, roofs and street furniture follow the region&nbsp;&mdash; brownstones and glass towers, Mediterranean stucco and terracotta. Well-mapped places give the best results.</p>
+    <div class="plates">
+      <figure class="plate rv"><div class="boxed"><div class="frame"><video data-src="assets/city_nyc.mp4" muted loop playsinline preload="none"></video></div><i class="reg tl"></i></div>
+        <figcaption class="label"><h4>New York</h4><span class="mono mute">Pl. A &middot; 40.756 N 73.985 W</span></figcaption></figure>
+      <figure class="plate rv d1"><div class="boxed"><div class="frame"><video data-src="assets/city_bcn.mp4" muted loop playsinline preload="none"></video></div><i class="reg tr"></i></div>
+        <figcaption class="label"><h4>Barcelona</h4><span class="mono mute">Pl. B &middot; 41.390 N 2.165 E</span></figcaption></figure>
+      <figure class="plate rv d2"><div class="boxed"><div class="frame"><video data-src="assets/city_paris.mp4" muted loop playsinline preload="none"></video></div><i class="reg bl"></i></div>
+        <figcaption class="label"><h4>Paris</h4><span class="mono mute">Pl. C &middot; 48.874 N 2.295 E</span></figcaption></figure>
+      <figure class="plate rv d3"><div class="boxed"><div class="frame"><video data-src="assets/city_sf.mp4" muted loop playsinline preload="none"></video></div><i class="reg br"></i></div>
+        <figcaption class="label"><h4>San Francisco</h4><span class="mono mute">Pl. D &middot; 37.793 N 122.399 W</span></figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ============================== SHEET 04 ============================== -->
+  <section class="sheet" data-sheet>
+    <div class="secno"><b>04 &mdash; Legend</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">What is generated</span></div>
+    <h2 class="rv">Everything on the map,<br><em>built in 3D.</em></h2>
+    <div class="legend">
+      <div class="lg rv"><svg viewBox="0 0 54 38"><path d="M0 14h54M0 24h54" stroke="#141518" stroke-width="1"/><path d="M0 19h54" stroke="#ff5a1a" stroke-width="1" stroke-dasharray="5 4"/><path d="M14 10v18M40 10v18" stroke="#141518" stroke-width=".6" opacity=".5"/></svg>
+        <div><h5>Streets</h5><p>Curved curb corners, raised sidewalks, lane and center lines, stop lines, zebra crossings, parking and plazas.</p></div></div>
+      <div class="lg rv d1"><svg viewBox="0 0 54 38"><defs><pattern id="h" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v4" stroke="#141518" stroke-width=".8"/></pattern></defs><rect x="6" y="9" width="18" height="22" fill="url(#h)" stroke="#141518"/><rect x="28" y="4" width="20" height="27" fill="none" stroke="#141518"/><path d="M28 4l10-3 10 3" fill="none" stroke="#ff5a1a"/></svg>
+        <div><h5>Buildings</h5><p>Real heights, levels and building parts from the map; roof shapes, windows, storefronts, balconies and fire escapes.</p></div></div>
+      <div class="lg rv"><svg viewBox="0 0 54 38"><path d="M2 32c8-6 12-14 25-14s18 8 25 14" fill="none" stroke="#141518"/><path d="M8 32c6-4 10-9 19-9s14 5 19 9" fill="none" stroke="#141518" opacity=".55"/><path d="M15 32c4-2 7-4 12-4s8 2 12 4" fill="none" stroke="#ff5a1a"/></svg>
+        <div><h5>Terrain</h5><p>Real ground elevation. Streets follow the hills, buildings stand on the ground, mountains rise on the horizon.</p></div></div>
+      <div class="lg rv d1"><svg viewBox="0 0 54 38"><path d="M2 14q6-5 12 0t12 0 12 0 12 0M2 22q6-5 12 0t12 0 12 0 12 0M2 30q6-5 12 0t12 0 12 0 12 0" fill="none" stroke="#3d82b8"/></svg>
+        <div><h5>Water</h5><p>The sea from the coastline with shore walls, rivers and lakes, plus parks, lawns, forests and beaches.</p></div></div>
+      <div class="lg rv"><svg viewBox="0 0 54 38"><circle cx="12" cy="18" r="7" fill="none" stroke="#6f9a5a"/><circle cx="27" cy="14" r="9" fill="none" stroke="#6f9a5a"/><circle cx="43" cy="20" r="6" fill="none" stroke="#6f9a5a"/><path d="M0 32h54" stroke="#141518"/></svg>
+        <div><h5>Vegetation</h5><p>Street and park trees from real leaf scans, palms where the climate fits, bushes and green areas.</p></div></div>
+      <div class="lg rv d1"><svg viewBox="0 0 54 38"><path d="M10 34V8h8" fill="none" stroke="#141518"/><circle cx="19" cy="10" r="2.2" fill="#ff5a1a"/><rect x="30" y="16" width="5" height="12" fill="none" stroke="#141518"/><circle cx="32.5" cy="19" r="1.2" fill="#141518"/><circle cx="32.5" cy="25" r="1.2" fill="#141518"/><path d="M42 34v-8h8v8" fill="none" stroke="#141518"/></svg>
+        <div><h5>Street furniture</h5><p>Lamps, traffic lights, signs, benches, bins, hydrants, bollards, bus shelters and parked cars.</p></div></div>
+      <div class="lg rv"><svg viewBox="0 0 54 38"><path d="M0 26h54" stroke="#141518"/><path d="M8 26V8M46 26V8" stroke="#141518"/><path d="M8 8q19 22 38 0" fill="none" stroke="#ff5a1a"/><path d="M0 32h54" stroke="#141518" stroke-dasharray="2 3"/></svg>
+        <div><h5>Bridges &amp; rail</h5><p>Bridge decks with railings and cables, railway and tram tracks, elevated viaducts and stacked interchanges.</p></div></div>
+      <div class="lg rv d1"><svg viewBox="0 0 54 38"><circle cx="27" cy="26" r="9" fill="none" stroke="#ff5a1a"/><path d="M0 26h54" stroke="#141518"/><path d="M27 6v6M13 12l4 4M41 12l-4 4" stroke="#141518"/></svg>
+        <div><h5>Light</h5><p>A time-of-day slider moves the sun through day and golden hour; at night windows and street lamps light up.</p></div></div>
+    </div>
+
+    <div class="quality">
+      <div class="rv"><h5>Draft</h5><p>Shells, roofs and markings. A quick look at a large area.</p><div class="meter"><i style="--v:.33"></i></div></div>
+      <div class="rv d1"><h5>Balanced</h5><p>Facade modules, props, parked cars and trees. Most renders.</p><div class="meter"><i style="--v:.7"></i></div></div>
+      <div class="rv d2"><h5>Ultra</h5><p>More detail, denser trees and props. Close-ups and hero shots.</p><div class="meter"><i style="--v:1"></i></div></div>
+    </div>
+
+    <div class="boxed rv" style="margin-top:34px"><div class="frame" style="height:423px"><video data-src="assets/street_flight.mp4" muted loop playsinline preload="none"></video></div><i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i></div>
+    <div class="caption"><span class="mono">Fig. 2 &mdash; Street level, Midtown Manhattan.</span><span class="mono mute">Sidewalks &middot; crossings &middot; trees &middot; lamps</span></div>
+  </section>
+
+  <!-- ============================== SHEET 05 ============================== -->
+  <section class="sheet" data-sheet>
+    <div class="secno"><b>05 &mdash; Detail</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">Heights from the map</span></div>
+    <h2 class="rv">Real heights.<br><em>Real silhouettes.</em></h2>
+    <div class="boxed rv d1">
+      <div class="frame detail"><img src="assets/heights.jpg" alt="Midtown Manhattan towers"></div>
+      <i class="pin"></i><i class="leadline"></i>
+      <div class="callout"><b>373 m</b><span>From the map tags</span></div>
+      <i class="reg tl"></i><i class="reg br"></i>
+    </div>
+    <p class="lede rv d2" style="margin-top:18px">Where the map knows a building's height, levels or parts, the city follows it exactly. Where it does not, believable heights come from the regional style.</p>
+
+    <div class="secno" style="margin-top:56px"><b>06 &mdash; Film</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">57 s &middot; sound on</span></div>
+    <div class="boxed rv" id="filmbox">
+      <div class="film"><video id="film" src="assets/film.mp4" poster="assets/film_poster.jpg" preload="none" playsinline controls></video>
+        <button class="play" id="play" aria-label="Play the film"><span><i></i>Watch the film</span></button></div>
+      <i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i>
+    </div>
+
+    <div class="foot">
+      <div>
+        <p>Real City Generator is a procedural city generator for Blender. Everything is generated or CC0&nbsp;&mdash; no asset packs to buy. When you publish renders of a generated city, credit the map data.</p>
+        <div class="chips"><span>Blender 4.2 &ndash; 5.2</span><span>Windows &middot; macOS &middot; Linux</span><span>EEVEE &middot; Cycles</span><span>GPL-3.0</span><span>No telemetry</span></div>
+      </div>
+      <div class="titleblock">
+        <div><span>Data</span><span>&copy; OpenStreetMap contributors, ODbL</span></div>
+        <div><span>Elevation</span><span>Mapzen Terrain Tiles on AWS</span></div>
+        <div><span>Sheet</span><span>05 / 05</span></div>
+      </div>
+    </div>
+    <div style="height:92px"></div>
+    <div class="colophon"><span class="mono mute">Real City Generator &middot; v1.0.0</span><span class="mono mute">Any place on Earth. From the map. In seconds.</span></div>
+  </section>
+</div>
+</div>
+<script>
+(() => {
+  const W = 832;
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('canvas');
+  const framed = window.self !== window.top;
+  function fit() {
+    const H = canvas.offsetHeight;
+    let s = window.innerWidth / W;
+    if (!framed) s = Math.min(s, 1.15);
+    canvas.style.transform = `scale(${s})`;
+    canvas.style.left = framed ? '0px' : Math.max(0, (window.innerWidth - W * s) / 2) + 'px';
+    stage.style.height = (H * s) + 'px';
+    if (!framed) { document.documentElement.style.overflow = 'auto'; document.body.style.overflow = 'auto'; document.body.style.padding = '24px 0'; }
+    document.documentElement.dataset.ratio = (W / H).toFixed(5);
+  }
+  fit(); addEventListener('resize', fit);
+  document.fonts && document.fonts.ready.then(fit);
+
+  // before / after
+  const cmp = document.getElementById('compare');
+  let drag = false;
+  const setX = e => { const r = cmp.getBoundingClientRect(); const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); cmp.style.setProperty('--x', (x * 100).toFixed(2) + '%'); };
+  cmp.addEventListener('pointerdown', e => { drag = true; cmp.setPointerCapture(e.pointerId); setX(e); });
+  cmp.addEventListener('pointermove', e => { if (drag) setX(e); });
+  cmp.addEventListener('pointerup', () => drag = false);
+  // a short demo sweep the first time the slider is seen
+  let swept = false;
+  function sweep() {
+    if (swept) return; swept = true;
+    const t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 2400); const v = 50 + 32 * Math.sin(k * Math.PI * 2) * (1 - k); if (!drag) cmp.style.setProperty('--x', v.toFixed(2) + '%'); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+
+  // reveals, counters, lazy video
+  const count = el => {
+    const to = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0), pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
+    const t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 1400); const e = 1 - Math.pow(1 - k, 3); el.textContent = pre + (to * e).toLocaleString('en-US', {minimumFractionDigits: dec, maximumFractionDigits: dec}) + suf; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver(entries => {
+    for (const en of entries) {
+      const el = en.target;
+      if (el.matches('[data-sheet]')) { if (en.isIntersecting) { el.classList.add('in'); el.querySelectorAll('[data-count]').forEach(c => { if (!c.dataset.done) { c.dataset.done = 1; count(c); } }); if (el.contains(cmp)) setTimeout(sweep, 900); } }
+      else if (el.tagName === 'VIDEO') {
+        if (en.isIntersecting) { if (!el.src) el.src = el.dataset.src; el.play().catch(() => {}); } else el.pause();
+      }
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('[data-sheet]').forEach(s => io.observe(s));
+  document.querySelectorAll('video[data-src]').forEach(v => io.observe(v));
+
+  // film
+  const film = document.getElementById('film'), box = document.getElementById('filmbox');
+  document.getElementById('play').addEventListener('click', () => { box.classList.add('playing'); film.play(); });
+  film.addEventListener('play', () => box.classList.add('playing'));
+})();
+</script>
+</body>
+</html>
