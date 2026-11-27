@@ -20,7 +20,7 @@
 html,body{background:#f4f4f4;overflow:hidden}
 body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 #stage{position:relative;width:100%}
-#canvas{position:absolute;left:0;top:0;width:var(--W);height:6000px;transform-origin:0 0;background:var(--paper);overflow:hidden;border-radius:12px}
+#canvas{position:absolute;left:0;top:0;width:var(--W);height:7560px;transform-origin:0 0;background:var(--paper);overflow:hidden;border-radius:12px}
 /* paper grain */
 #canvas::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;opacity:.35;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .42  0 0 0 0 .36  0 0 0 .5 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>")}
@@ -80,6 +80,26 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
 .stat:first-child{border-left:0;padding-left:0}
 .stat b{display:block;font-family:var(--serif);font-weight:400;font-size:44px;line-height:1}
 .stat span{display:block;margin-top:6px}
+/* street level */
+.st-head{display:grid;grid-template-columns:1fr 330px;gap:32px;align-items:end;margin-top:14px}
+.st-head .lede{font-size:15.5px}
+.bleed{position:relative;height:416px;margin:44px -40px 0}
+.bleed .frame{height:100%}
+.bleed .crop{position:absolute;width:1px;height:14px;background:var(--ink);z-index:3}
+.bleed .crop.a{left:40px;top:-22px}.bleed .crop.b{right:40px;top:-22px}
+.bleed .coord{position:absolute;top:16px;left:40px;z-index:2;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink);background:rgba(243,240,232,.9);padding:5px 8px}
+.inset{position:absolute;right:40px;bottom:18px;z-index:2;width:184px;background:var(--paper);padding:5px 5px 0;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.inset img{display:block;width:100%;height:auto}
+.inset figcaption{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);padding:6px 1px 6px}
+.inset figcaption b{font-weight:500;color:var(--signal)}
+.mosaic{display:grid;grid-template-columns:repeat(12,1fr);gap:28px 24px;margin-top:44px}
+.mosaic .plate{grid-column:span 7}
+.mosaic .plate.n{grid-column:span 5}
+.mosaic .plate .frame{height:212px}
+.loops{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px}
+.loops .frame{aspect-ratio:16/9}
+.loops .ftag{position:absolute;left:12px;top:12px;z-index:2;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(20,21,24,.78);padding:4px 8px 4px 7px}
+.loops .ftag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--signal);margin-right:7px;vertical-align:1px}
 /* method */
 .step{display:grid;grid-template-columns:232px 1fr;gap:28px;margin-top:40px;align-items:start}
 .step .num{font-family:var(--serif);font-size:96px;line-height:.8;color:transparent;-webkit-text-stroke:1px var(--ink)}
@@ -143,7 +163,7 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
   <!-- ============================== SHEET 01 ============================== -->
   <section class="sheet" data-sheet>
     <div class="ruler">
-      <span class="mono">RCG &mdash; Sheet 01 / 05</span>
+      <span class="mono">RCG &mdash; Sheet 01 / 06</span>
       <span class="refs"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span></span>
       <span class="mono mute">Scale 1 : 2 500 &middot; WGS 84</span>
     </div>
@@ -182,7 +202,42 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
 
   <!-- ============================== SHEET 02 ============================== -->
   <section class="sheet" data-sheet>
-    <div class="secno"><b>02 &mdash; Method</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">Three steps</span></div>
+    <div class="secno"><b>02 &mdash; Street level</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">Straight renders</span></div>
+    <div class="st-head">
+      <h2 class="rv">Down where<br>people <em>walk.</em></h2>
+      <p class="lede rv d1">Every avenue, crossing, lamp and street tree is placed from the map, so the city holds up at eye level&nbsp;&mdash; not just from the air. No paint-over: these are straight renders of generated scenes.</p>
+    </div>
+
+    <div class="bleed rv d2">
+      <div class="frame"><img src="assets/street_paris.jpg" alt="Generated street-level view along the Avenue des Champs-Elysees toward the Arc, Paris"></div>
+      <span class="coord">48.8721&deg; N &nbsp; 2.3002&deg; E</span>
+      <figure class="inset"><img src="assets/street_paris_map.png" alt="Map of the picked 1.2 by 1.2 km area around the Arc, with the camera cone of this view">
+        <figcaption><span>Picked area</span><b>1.2 &times; 1.2 km</b></figcaption></figure>
+      <i class="crop a"></i><i class="crop b"></i>
+    </div>
+    <div class="caption"><span class="mono">Fig. 2 &mdash; Avenue des Champs-&Eacute;lys&eacute;es toward the Arc, Paris.</span><span class="mono mute">Inset: the area picked on the map</span></div>
+
+    <div class="mosaic">
+      <figure class="plate rv"><div class="boxed"><div class="frame"><img src="assets/street_nyc.jpg" alt="Generated Midtown Manhattan avenue with yellow cabs" loading="lazy"></div><i class="reg tl"></i></div>
+        <figcaption class="label"><h4>New York</h4><span class="mono mute">Midtown avenue &middot; cabs</span></figcaption></figure>
+      <figure class="plate n rv d1"><div class="boxed"><div class="frame"><img src="assets/street_sf.jpg" alt="Generated street canyon in the San Francisco Financial District" loading="lazy"></div><i class="reg tr"></i></div>
+        <figcaption class="label"><h4>San Francisco</h4><span class="mono mute">Street canyon</span></figcaption></figure>
+      <figure class="plate n rv"><div class="boxed"><div class="frame"><img src="assets/street_nyc_side.jpg" alt="Generated Midtown Manhattan side street with red brick facades" loading="lazy"></div><i class="reg bl"></i></div>
+        <figcaption class="label"><h4>New York</h4><span class="mono mute">Side street &middot; brick</span></figcaption></figure>
+      <figure class="plate rv d1"><div class="boxed"><div class="frame"><img src="assets/street_bcn.jpg" alt="Generated Barcelona plaza with pastel stucco and green shutters" loading="lazy"></div><i class="reg br"></i></div>
+        <figcaption class="label"><h4>Barcelona</h4><span class="mono mute">Plaza &middot; stucco &amp; shutters</span></figcaption></figure>
+    </div>
+
+    <div class="loops">
+      <div class="boxed rv"><div class="frame"><video data-src="assets/loop_paris.mp4" poster="assets/street_paris_far.jpg" muted loop playsinline preload="none"></video></div><span class="ftag">Paris</span><i class="reg tl"></i><i class="reg bl"></i></div>
+      <div class="boxed rv d1"><div class="frame"><video data-src="assets/loop_sf.mp4" poster="assets/street_sf_near.jpg" muted loop playsinline preload="none"></video></div><span class="ftag">San Francisco</span><i class="reg tr"></i><i class="reg br"></i></div>
+    </div>
+    <div class="caption"><span class="mono">Fig. 3 &mdash; Slow passes at street level. Same generated scenes.</span><span class="mono mute">Loops &middot; 5 s</span></div>
+  </section>
+
+  <!-- ============================== SHEET 03 ============================== -->
+  <section class="sheet" data-sheet>
+    <div class="secno"><b>03 &mdash; Method</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">Three steps</span></div>
     <h2 class="rv">From a search box<br>to a <em>skyline.</em></h2>
 
     <div class="step">
@@ -202,9 +257,9 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
     </div>
   </section>
 
-  <!-- ============================== SHEET 03 ============================== -->
+  <!-- ============================== SHEET 04 ============================== -->
   <section class="sheet" data-sheet>
-    <div class="secno"><b>03 &mdash; Atlas</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">Plates A&ndash;D</span></div>
+    <div class="secno"><b>04 &mdash; Atlas</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">Plates A&ndash;D</span></div>
     <h2 class="rv">Every city<br>brings <em>its own style.</em></h2>
     <p class="lede rv d1" style="margin-top:14px">Facades, roofs and street furniture follow the region&nbsp;&mdash; brownstones and glass towers, Mediterranean stucco and terracotta. Well-mapped places give the best results.</p>
     <div class="plates">
@@ -219,9 +274,9 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
     </div>
   </section>
 
-  <!-- ============================== SHEET 04 ============================== -->
+  <!-- ============================== SHEET 05 ============================== -->
   <section class="sheet" data-sheet>
-    <div class="secno"><b>04 &mdash; Legend</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">What is generated</span></div>
+    <div class="secno"><b>05 &mdash; Legend</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">What is generated</span></div>
     <h2 class="rv">Everything on the map,<br><em>built in 3D.</em></h2>
     <div class="legend">
       <div class="lg rv"><svg viewBox="0 0 54 38"><path d="M0 14h54M0 24h54" stroke="#141518" stroke-width="1"/><path d="M0 19h54" stroke="#ff5a1a" stroke-width="1" stroke-dasharray="5 4"/><path d="M14 10v18M40 10v18" stroke="#141518" stroke-width=".6" opacity=".5"/></svg>
@@ -249,12 +304,12 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
     </div>
 
     <div class="boxed rv" style="margin-top:34px"><div class="frame" style="height:423px"><video data-src="assets/street_flight.mp4" muted loop playsinline preload="none"></video></div><i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i></div>
-    <div class="caption"><span class="mono">Fig. 2 &mdash; Street level, Midtown Manhattan.</span><span class="mono mute">Sidewalks &middot; crossings &middot; trees &middot; lamps</span></div>
+    <div class="caption"><span class="mono">Fig. 4 &mdash; Street level, Midtown Manhattan.</span><span class="mono mute">Sidewalks &middot; crossings &middot; trees &middot; lamps</span></div>
   </section>
 
-  <!-- ============================== SHEET 05 ============================== -->
+  <!-- ============================== SHEET 06 ============================== -->
   <section class="sheet" data-sheet>
-    <div class="secno"><b>05 &mdash; Detail</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">Heights from the map</span></div>
+    <div class="secno"><b>06 &mdash; Detail</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">Heights from the map</span></div>
     <h2 class="rv">Real heights.<br><em>Real silhouettes.</em></h2>
     <div class="boxed rv d1">
       <div class="frame detail"><img src="assets/heights.jpg" alt="Midtown Manhattan towers"></div>
@@ -264,7 +319,7 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
     </div>
     <p class="lede rv d2" style="margin-top:18px">Where the map knows a building's height, levels or parts, the city follows it exactly. Where it does not, believable heights come from the regional style.</p>
 
-    <div class="secno" style="margin-top:56px"><b>06 &mdash; Film</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">57 s &middot; sound on</span></div>
+    <div class="secno" style="margin-top:56px"><b>07 &mdash; Film</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">57 s &middot; sound on</span></div>
     <div class="boxed rv" id="filmbox">
       <div class="film"><video id="film" src="assets/film.mp4" poster="assets/film_poster.jpg" preload="none" playsinline></video>
         <button class="play" id="play" aria-label="Play the film"><span><i></i>Watch the film</span></button></div>
@@ -279,7 +334,7 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
       <div class="titleblock">
         <div><span>Data</span><span>&copy; OpenStreetMap contributors, ODbL</span></div>
         <div><span>Elevation</span><span>Mapzen Terrain Tiles on AWS</span></div>
-        <div><span>Sheet</span><span>05 / 05</span></div>
+        <div><span>Sheet</span><span>06 / 06</span></div>
       </div>
     </div>
     <div style="height:92px"></div>
