@@ -20,7 +20,7 @@
 html,body{background:#f4f4f4;overflow:hidden}
 body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 #stage{position:relative;width:100%}
-#canvas{position:absolute;left:0;top:0;width:var(--W);transform-origin:0 0;background:var(--paper);overflow:hidden;border-radius:12px}
+#canvas{position:absolute;left:0;top:0;width:var(--W);height:6000px;transform-origin:0 0;background:var(--paper);overflow:hidden;border-radius:12px}
 /* paper grain */
 #canvas::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;opacity:.35;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .42  0 0 0 0 .36  0 0 0 .5 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>")}
