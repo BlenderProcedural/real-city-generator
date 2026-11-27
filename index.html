@@ -11,7 +11,7 @@
 <style>
 :root{
   --paper:#f3f0e8; --paper-2:#ebe7dc; --ink:#141518; --ink-2:#3a3c41; --mute:#8c887d;
-  --line:rgba(20,21,24,.13); --line-2:rgba(20,21,24,.06);
+  --line:rgba(20,21,24,.13); --line-2:rgba(20,21,24,.045);
   --signal:#ff5a1a; --water:#3d82b8; --green:#6f9a5a;
   --serif:"Instrument Serif",Georgia,serif; --sans:"Instrument Sans",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
   --W:832px;
@@ -47,6 +47,7 @@ h2{font-size:52px;line-height:.98}
 h1 em,h2 em{font-style:italic;color:var(--signal)}
 .lede{font-size:17px;line-height:1.55;color:var(--ink-2);max-width:560px}
 /* reveal */
+.static *{transition:none!important}
 .rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.7,.1,1)}
 .in .rv{opacity:1;transform:none}
 .in .rv.d1{transition-delay:.08s}.in .rv.d2{transition-delay:.16s}.in .rv.d3{transition-delay:.24s}.in .rv.d4{transition-delay:.32s}
@@ -102,22 +103,22 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
 .lg h5{font-family:var(--sans);font-weight:600;font-size:14px;margin-bottom:3px}
 .lg p{font-size:12.5px;line-height:1.5;color:var(--ink-2)}
 .quality{display:grid;grid-template-columns:repeat(3,1fr);margin-top:30px;border:1px solid var(--ink)}
-.quality div{padding:14px 16px;border-left:1px solid var(--line)}
-.quality div:first-child{border-left:0}
+.quality>div{padding:14px 16px;border-left:1px solid var(--line)}
+.quality>div:first-child{border-left:0}
 .quality h5{font-family:var(--serif);font-weight:400;font-size:26px}
 .quality p{font-size:12px;line-height:1.45;color:var(--ink-2);margin-top:4px}
 .meter{height:3px;background:var(--line);margin-top:10px;position:relative}
-.meter i{position:absolute;inset:0 auto 0 0;background:var(--signal);transform-origin:0 50%;transform:scaleX(0);transition:transform 1.2s .3s cubic-bezier(.2,.7,.1,1)}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--signal);transform-origin:0 50%;transform:scaleX(0);transition:transform 1.2s .3s cubic-bezier(.2,.7,.1,1)}
 .in .meter i{transform:scaleX(var(--v))}
 /* detail callout */
 .detail{position:relative;height:420px;margin-top:34px}
-.pin{position:absolute;left:50%;top:22%;width:14px;height:14px;margin:-7px 0 0 -7px;border:1.5px solid #fff;border-radius:50%;z-index:4}
-.pin::after{content:"";position:absolute;left:4px;top:4px;width:3px;height:3px;background:#fff;border-radius:50%}
-.lead{position:absolute;left:50%;top:22%;z-index:4;width:150px;height:60px;border-top:1px solid #fff;transform:translate(7px,-60px) skewX(0)}
-.callout{position:absolute;left:calc(50% + 60px);top:calc(22% - 104px);z-index:4;color:#fff}
-.callout b{display:block;font-family:var(--serif);font-weight:400;font-size:54px;line-height:1}
-.callout span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
-.leadline{position:absolute;z-index:4;left:50%;top:22%;width:110px;height:1px;background:#fff;transform-origin:0 0;transform:translate(6px,-6px) rotate(-38deg)}
+.pin{position:absolute;left:50%;top:22%;width:16px;height:16px;margin:-8px 0 0 -8px;border:1.5px solid var(--signal);border-radius:50%;z-index:4;background:rgba(255,90,26,.12)}
+.pin::after{content:"";position:absolute;left:5px;top:5px;width:3px;height:3px;background:var(--signal);border-radius:50%}
+.callout{position:absolute;left:calc(50% + 121px);top:calc(22% - 33px);z-index:4;background:var(--paper);color:var(--ink);padding:8px 14px 9px;border-left:2px solid var(--signal)}
+.callout b{display:block;font-family:var(--serif);font-weight:400;font-size:40px;line-height:1}
+.callout span{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.leadline{position:absolute;z-index:4;left:calc(50% + 9px);top:22%;width:112px;height:1.5px;margin-top:-.75px;background:var(--signal);transform-origin:0 50%;transform:scaleX(0);transition:transform 1s .5s cubic-bezier(.2,.7,.1,1)}
+.in .leadline{transform:scaleX(1)}
 /* film */
 .film{position:relative;height:423px;margin-top:34px;background:#000}
 .film video{width:100%;height:100%;display:block;object-fit:cover}
@@ -162,13 +163,13 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
       <div class="compare" id="compare">
         <img src="assets/slider_city.jpg" alt="Generated city of Place de l'Etoile, Paris">
         <img class="top" src="assets/slider_map.jpg" alt="Map data of Place de l'Etoile, Paris">
-        <div class="bar"></div><div class="knob">&#8596;</div>
+        <div class="bar"></div><div class="knob"><svg width="22" height="10" viewBox="0 0 22 10"><path d="M1 5h20M1 5l4-4M1 5l4 4M21 5l-4-4M21 5l-4 4" fill="none" stroke="#141518" stroke-width="1.2"/></svg></div>
         <span class="coord">48.8738&deg; N &nbsp; 2.2950&deg; E</span>
         <span class="tag l">MAP DATA</span><span class="tag r">GENERATED CITY</span>
       </div>
       <i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i>
     </div>
-    <div class="caption"><span class="mono">Fig. 1 &mdash; Place de l'&Eacute;toile, Paris. Same camera.</span><span class="mono signal">Drag to compare &#8596;</span></div>
+    <div class="caption"><span class="mono">Fig. 1 &mdash; Place de l'&Eacute;toile, Paris. Same camera.</span><span class="mono signal">Drag to compare &larr; &rarr;</span></div>
 
     <div class="stats">
       <div class="stat rv"><b data-count="1599">0</b><span class="mono">Buildings</span></div>
@@ -265,7 +266,7 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
 
     <div class="secno" style="margin-top:56px"><b>06 &mdash; Film</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">57 s &middot; sound on</span></div>
     <div class="boxed rv" id="filmbox">
-      <div class="film"><video id="film" src="assets/film.mp4" poster="assets/film_poster.jpg" preload="none" playsinline controls></video>
+      <div class="film"><video id="film" src="assets/film.mp4" poster="assets/film_poster.jpg" preload="none" playsinline></video>
         <button class="play" id="play" aria-label="Play the film"><span><i></i>Watch the film</span></button></div>
       <i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i>
     </div>
@@ -291,7 +292,7 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
   const W = 832;
   const stage = document.getElementById('stage');
   const canvas = document.getElementById('canvas');
-  const framed = window.self !== window.top;
+  const framed = window.self !== window.top || /[?&]embed/.test(location.search);
   function fit() {
     const H = canvas.offsetHeight;
     let s = window.innerWidth / W;
@@ -299,9 +300,11 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
     canvas.style.transform = `scale(${s})`;
     canvas.style.left = framed ? '0px' : Math.max(0, (window.innerWidth - W * s) / 2) + 'px';
     stage.style.height = (H * s) + 'px';
-    if (!framed) { document.documentElement.style.overflow = 'auto'; document.body.style.overflow = 'auto'; document.body.style.padding = '24px 0'; }
+    if (!framed) { document.documentElement.style.overflow = 'auto'; document.body.style.overflow = 'visible'; stage.style.margin = '24px 0'; }
     document.documentElement.dataset.ratio = (W / H).toFixed(5);
   }
+  const still = /[?&]static/.test(location.search);
+  if (still) document.documentElement.classList.add('static');
   fit(); addEventListener('resize', fit);
   document.fonts && document.fonts.ready.then(fit);
 
@@ -337,12 +340,13 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
       }
     }
   }, {threshold: 0.12});
+  if (still) { document.querySelectorAll('[data-sheet]').forEach(s => s.classList.add('in')); document.querySelectorAll('[data-count]').forEach(c => { const d = +(c.dataset.dec || 0); c.textContent = (c.dataset.prefix || '') + parseFloat(c.dataset.count).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}) + (c.dataset.suffix || ''); c.dataset.done = 1; }); swept = true; }
   document.querySelectorAll('[data-sheet]').forEach(s => io.observe(s));
   document.querySelectorAll('video[data-src]').forEach(v => io.observe(v));
 
   // film
   const film = document.getElementById('film'), box = document.getElementById('filmbox');
-  document.getElementById('play').addEventListener('click', () => { box.classList.add('playing'); film.play(); });
+  document.getElementById('play').addEventListener('click', () => { box.classList.add('playing'); film.controls = true; film.play(); });
   film.addEventListener('play', () => box.classList.add('playing'));
 })();
 </script>
