@@ -141,7 +141,7 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
 .in .leadline{transform:scaleX(1)}
 /* film */
 .film{position:relative;height:423px;margin-top:34px;background:#000}
-.film video{width:100%;height:100%;display:block;object-fit:cover}
+.film img,.film iframe{width:100%;height:100%;display:block;object-fit:cover;border:0}
 .play{position:absolute;inset:0;display:grid;place-items:center;z-index:2;cursor:pointer;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.45));border:0;width:100%}
 .play span{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:#fff;text-transform:uppercase}
 .play i{width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,255,255,.85);display:grid;place-items:center;backdrop-filter:blur(6px);background:rgba(255,255,255,.08)}
@@ -321,8 +321,8 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
 
     <div class="secno" style="margin-top:56px"><b>07 &mdash; Film</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">57 s &middot; sound on</span></div>
     <div class="boxed rv" id="filmbox">
-      <div class="film"><video id="film" src="assets/film.mp4?v=2" poster="assets/film_poster.jpg" preload="none" playsinline></video>
-        <button class="play" id="play" aria-label="Play the film"><span><i></i>Watch the film</span></button></div>
+      <div class="film" id="film" data-yt="21VsfnSMQLU"><img src="assets/film_poster.jpg" alt="The Real City Generator film: a generated New York skyline at golden hour" loading="lazy">
+        <button class="play" id="play" aria-label="Play the film (YouTube)"><span><i></i>Watch the film</span></button></div>
       <i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i>
     </div>
 
@@ -399,10 +399,17 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
   document.querySelectorAll('[data-sheet]').forEach(s => io.observe(s));
   document.querySelectorAll('video[data-src]').forEach(v => io.observe(v));
 
-  // film
+  // film: the YouTube video, loaded on the first click (no request to YouTube before that)
   const film = document.getElementById('film'), box = document.getElementById('filmbox');
-  document.getElementById('play').addEventListener('click', () => { box.classList.add('playing'); film.controls = true; film.play(); });
-  film.addEventListener('play', () => box.classList.add('playing'));
+  document.getElementById('play').addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + film.dataset.yt + '?autoplay=1&rel=0&playsinline=1';
+    f.title = 'Real City Generator - film';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    film.querySelector('img').replaceWith(f);
+    box.classList.add('playing');
+  });
 })();
 </script>
 </body>
