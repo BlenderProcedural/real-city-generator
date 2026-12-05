@@ -174,7 +174,7 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
         <div><span>Input</span><span>Map data (OSM)</span></div>
         <div><span>Output</span><span>Walkable 3D city</span></div>
         <div><span>Build</span><span>Seconds</span></div>
-        <div><span>Rev.</span><span>1.0.0</span></div>
+        <div><span>Rev.</span><span>1.1.0</span></div>
       </div>
     </div>
     <p class="lede rv d3" style="margin-top:26px">Draw a box anywhere on a map and click once. You get the real street network, buildings with their real heights and shapes, terrain, water, trees and a ready-lit sky&nbsp;&mdash; a detailed, walkable city you can fly through and render.</p>
@@ -198,6 +198,46 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
       <div class="stat rv d3"><b data-count="10" data-prefix="~" data-suffix="s">0</b><span class="mono">Build time</span></div>
     </div>
     <p class="mono mute" style="margin-top:10px;font-size:9.5px">New York, Midtown &middot; 1 &times; 1 km &middot; Balanced quality &middot; map data already downloaded</p>
+  </section>
+
+  <!-- ============================== NEW IN 1.1 ============================== -->
+  <section class="sheet" data-sheet>
+    <div class="secno"><b>New in 1.1 &mdash; Traffic &amp; weather</b><i><i class="draw" style="position:absolute;inset:0"></i></i><span class="mono mute">Same camera &middot; 1.0 vs 1.1</span></div>
+    <div class="st-head">
+      <h2 class="rv">Streets that<br><em>come alive.</em></h2>
+      <p class="lede rv d1">Cars and city buses now fill the lanes and wait at red lights with their brake lights on; yellow cabs crowd Manhattan. <b>Wet Streets</b> brings the city after the rain&nbsp;&mdash; puddles that mirror the facades, the lamps and the lit windows&nbsp;&mdash; <b>Overcast</b> greys the sky, and one click picks a mood.</p>
+    </div>
+
+    <div class="boxed rv d2">
+      <div class="compare">
+        <img src="assets/v11_low_rain.jpg" alt="Version 1.1: a Midtown Manhattan avenue after the rain, yellow cabs waiting at a red light with their brake lights on">
+        <img class="top" src="assets/v11_low_v10.jpg" alt="Version 1.0: the same avenue, empty lanes, dry and sunny">
+        <div class="bar"></div><div class="knob"><svg width="22" height="10" viewBox="0 0 22 10"><path d="M1 5h20M1 5l4-4M1 5l4 4M21 5l-4-4M21 5l-4 4" fill="none" stroke="#141518" stroke-width="1.2"/></svg></div>
+        <span class="coord">40.7522&deg; N &nbsp; 73.9868&deg; W</span>
+        <span class="tag l">1.0</span><span class="tag r">1.1 &middot; TRAFFIC + AFTER THE RAIN</span>
+      </div>
+      <i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i>
+    </div>
+    <div class="caption"><span class="mono">Fig. 1.1a &mdash; Midtown Manhattan, 4.5 m above the avenue. Same scene, same camera.</span><span class="mono signal">Drag to compare &larr; &rarr;</span></div>
+
+    <div class="boxed rv d2" style="margin-top:34px">
+      <div class="compare" style="margin-top:0">
+        <img src="assets/v11_low_night_rain.jpg" alt="Version 1.1, Rainy Night mood: wet avenue mirroring the lit windows, cars with head and tail lights">
+        <img class="top" src="assets/v11_low_night_v10.jpg" alt="Version 1.0 at night: the same avenue, dry, parked cars only">
+        <div class="bar"></div><div class="knob"><svg width="22" height="10" viewBox="0 0 22 10"><path d="M1 5h20M1 5l4-4M1 5l4 4M21 5l-4-4M21 5l-4 4" fill="none" stroke="#141518" stroke-width="1.2"/></svg></div>
+        <span class="tag l">1.0 &middot; NIGHT</span><span class="tag r">1.1 &middot; RAINY NIGHT</span>
+      </div>
+      <i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i>
+    </div>
+    <div class="caption"><span class="mono">Fig. 1.1b &mdash; The same avenue at night: Rainy Night mood.</span><span class="mono signal">Drag to compare &larr; &rarr;</span></div>
+
+    <div class="plates">
+      <figure class="plate rv"><div class="boxed"><div class="frame"><img src="assets/v11_low_traffic.jpg" alt="Traffic on a Midtown avenue: cars, a city bus and yellow cabs in the lanes" loading="lazy"></div><i class="reg tl"></i></div>
+        <figcaption class="label"><h4>Traffic</h4><span class="mono mute">Clear Day &middot; red-light queue</span></figcaption></figure>
+      <figure class="plate rv d1"><div class="boxed"><div class="frame"><img src="assets/v11_nyc_rain.jpg" alt="Midtown from above after the rain: traffic, wet asphalt and puddles under an overcast sky" loading="lazy"></div><i class="reg tr"></i></div>
+        <figcaption class="label"><h4>After the rain</h4><span class="mono mute">Wet Streets 1 &middot; Overcast 0.6</span></figcaption></figure>
+    </div>
+    <p class="mono mute" style="margin-top:14px;font-size:10px;letter-spacing:.06em">Mood Presets &mdash; Clear Day &middot; Golden Hour &middot; Overcast &middot; After the Rain &middot; Blue Hour &middot; Night &middot; Rainy Night</p>
   </section>
 
   <!-- ============================== SHEET 02 ============================== -->
@@ -364,18 +404,19 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
   document.fonts && document.fonts.ready.then(fit);
 
   // before / after
-  const cmp = document.getElementById('compare');
-  let drag = false;
-  const setX = e => { const r = cmp.getBoundingClientRect(); const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); cmp.style.setProperty('--x', (x * 100).toFixed(2) + '%'); };
-  cmp.addEventListener('pointerdown', e => { drag = true; cmp.setPointerCapture(e.pointerId); setX(e); });
-  cmp.addEventListener('pointermove', e => { if (drag) setX(e); });
-  cmp.addEventListener('pointerup', () => drag = false);
-  // a short demo sweep the first time the slider is seen
+  const cmps = [...document.querySelectorAll('.compare')];
+  cmps.forEach(cmp => {
+    const setX = e => { const r = cmp.getBoundingClientRect(); const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); cmp.style.setProperty('--x', (x * 100).toFixed(2) + '%'); };
+    cmp.addEventListener('pointerdown', e => { cmp.dataset.drag = 1; cmp.setPointerCapture(e.pointerId); setX(e); });
+    cmp.addEventListener('pointermove', e => { if (cmp.dataset.drag) setX(e); });
+    cmp.addEventListener('pointerup', () => delete cmp.dataset.drag);
+  });
+  // a short demo sweep the first time a slider is seen
   let swept = false;
-  function sweep() {
-    if (swept) return; swept = true;
+  function sweep(cmp) {
+    if (cmp.dataset.swept || swept) return; cmp.dataset.swept = 1;
     const t0 = performance.now();
-    const step = t => { const k = Math.min(1, (t - t0) / 2400); const v = 50 + 32 * Math.sin(k * Math.PI * 2) * (1 - k); if (!drag) cmp.style.setProperty('--x', v.toFixed(2) + '%'); if (k < 1) requestAnimationFrame(step); };
+    const step = t => { const k = Math.min(1, (t - t0) / 2400); const v = 50 + 32 * Math.sin(k * Math.PI * 2) * (1 - k); if (!cmp.dataset.drag) cmp.style.setProperty('--x', v.toFixed(2) + '%'); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
 
@@ -389,7 +430,7 @@ h1 em,h2 em{font-style:italic;color:var(--signal)}
   const io = new IntersectionObserver(entries => {
     for (const en of entries) {
       const el = en.target;
-      if (el.matches('[data-sheet]')) { if (en.isIntersecting) { el.classList.add('in'); el.querySelectorAll('[data-count]').forEach(c => { if (!c.dataset.done) { c.dataset.done = 1; count(c); } }); if (el.contains(cmp)) setTimeout(sweep, 900); } }
+      if (el.matches('[data-sheet]')) { if (en.isIntersecting) { el.classList.add('in'); el.querySelectorAll('[data-count]').forEach(c => { if (!c.dataset.done) { c.dataset.done = 1; count(c); } }); el.querySelectorAll('.compare').forEach(c => setTimeout(() => sweep(c), 900)); } }
       else if (el.tagName === 'VIDEO') {
         if (en.isIntersecting) { if (!el.src) el.src = el.dataset.src; el.play().catch(() => {}); } else el.pause();
       }
